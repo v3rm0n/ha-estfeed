@@ -321,3 +321,30 @@ def test_sum_cost_for_period_skips_unpriced_intervals():
         tariff=lambda p: p,
     )
     assert total == pytest.approx(0.10)
+
+
+def _gas_meter() -> MeteringPoint:
+    return MeteringPoint(
+        eic="38ZEE-00720099-G",
+        commodity_type=CommodityType.NATURAL_GAS,
+        periods=[Period(start=datetime(2019, 7, 27, 21, tzinfo=UTC), end=None)],
+    )
+
+
+def test_gas_sensors_report_kwh():
+    """Gas values come from consumptionKwh, so the unit must be kWh, not m³."""
+    coordinator = MagicMock()
+    coordinator.slug = "home"
+
+    lagging = LaggingSensor(
+        coordinator=coordinator,
+        meter=_gas_meter(),
+        kind=Kind.CONSUMPTION,
+        period=LaggingPeriod.YESTERDAY,
+        multi_meter=False,
+    )
+    cumulative = CumulativeSinceResetSensor(coordinator, _gas_meter(), Kind.CONSUMPTION)
+
+    for sensor in (lagging, cumulative):
+        assert sensor.device_class == SensorDeviceClass.ENERGY
+        assert sensor.native_unit_of_measurement == UnitOfEnergy.KILO_WATT_HOUR

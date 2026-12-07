@@ -1819,6 +1819,8 @@ def test_gas_meter_skips_production_stream(hass):
     coordinator.meters = [gas]
     streams = coordinator.streams_for(gas)
     assert [s.kind for s in streams] == [Kind.CONSUMPTION]
+    # Gas values come from consumptionKwh, so the statistic is in kWh.
+    assert [s.unit for s in streams] == ["kWh"]
 
 
 def test_quarter_hour_resolution_uses_fifteen_minutes_and_migrates_legacy(hass):

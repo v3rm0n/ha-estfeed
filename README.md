@@ -29,7 +29,7 @@ Select these external statistics in the Energy dashboard's grid settings. `<name
 | Consumption | `estfeed:<name>_consumption_<suffix>` | `estfeed:<name>_cost_<suffix>` |
 | Return to grid | `estfeed:<name>_production_<suffix>` | `estfeed:<name>_compensation_<suffix>` |
 
-For costs, choose **Use an entity tracking the total costs** and select the matching statistic. For gas, select the consumption statistic under **Gas consumption**. Gas uses m³ and has no derived costs.
+For costs, choose **Use an entity tracking the total costs** and select the matching statistic. For gas, select the consumption statistic under **Gas consumption**. Gas is reported in kWh, as Estfeed provides it, and has no derived costs.
 
 Electricity costs and production compensation use the EE Nord Pool prices from [Elering](https://dashboard.elering.ee/). At quarter-hour resolution, each 15-minute interval is priced at its own 15-minute spot price before summing into the hourly statistic; at hourly resolution (and when rebuilding from stored hourly energy), quarter-hour prices are averaged per hour:
 
