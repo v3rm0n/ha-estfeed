@@ -13,7 +13,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfVolume
+from homeassistant.const import EntityCategory, UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -122,12 +122,10 @@ class LaggingSensor(EstfeedEntity, SensorEntity):
         suffix = eic_suffix(meter.eic)
         self._attr_unique_id = f"{DOMAIN}_{coordinator.slug}_{kind.value}_{period.value}_{suffix}"
         self._attr_translation_key = f"{kind.value}_{period.value}"
+        # Gas is reported in kWh too: interval_value() prefers consumptionKwh,
+        # which Estfeed returns for gas meters.
         self._attr_device_class = SensorDeviceClass.ENERGY
-        if meter.commodity_type == CommodityType.ELECTRICITY:
-            self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
-        else:
-            self._attr_device_class = SensorDeviceClass.GAS
-            self._attr_native_unit_of_measurement = UnitOfVolume.CUBIC_METERS
+        self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
         # Production sensors disabled by default (most users don't generate).
         if kind == Kind.PRODUCTION:
             self._attr_entity_registry_enabled_default = False
@@ -190,12 +188,10 @@ class CumulativeSinceResetSensor(EstfeedEntity, SensorEntity):
         suffix = eic_suffix(meter.eic)
         self._attr_unique_id = f"{DOMAIN}_{coordinator.slug}_{kind.value}_cumulative_{suffix}"
         self._attr_translation_key = f"{kind.value}_cumulative"
+        # Gas is reported in kWh too: interval_value() prefers consumptionKwh,
+        # which Estfeed returns for gas meters.
         self._attr_device_class = SensorDeviceClass.ENERGY
-        if meter.commodity_type == CommodityType.ELECTRICITY:
-            self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
-        else:
-            self._attr_device_class = SensorDeviceClass.GAS
-            self._attr_native_unit_of_measurement = UnitOfVolume.CUBIC_METERS
+        self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
         if kind == Kind.PRODUCTION:
             self._attr_entity_registry_enabled_default = False
 

@@ -15,7 +15,7 @@ from homeassistant.components.recorder.statistics import (
     statistics_during_period,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfVolume
+from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.recorder import get_instance
 from homeassistant.helpers.storage import Store
@@ -314,11 +314,9 @@ class EstfeedCoordinator(DataUpdateCoordinator[None]):
 
     def streams_for(self, meter: MeteringPoint) -> list[StatisticStream]:
         suffix = eic_suffix(meter.eic)
-        unit = (
-            UnitOfEnergy.KILO_WATT_HOUR
-            if meter.commodity_type.value == "ELECTRICITY"
-            else UnitOfVolume.CUBIC_METERS
-        )
+        # Gas meters are reported in kWh too: interval_value() prefers
+        # consumptionKwh, which Estfeed returns for gas.
+        unit = UnitOfEnergy.KILO_WATT_HOUR
         return [
             StatisticStream(
                 statistic_id=build_statistic_id(
